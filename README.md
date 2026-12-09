@@ -20,9 +20,11 @@ Choose which tools each agent preset gets in [DeepSeek Harness](https://github.c
 
 A plugin loaded at the root of a profile registers its tools globally, so every preset inherits them. A preset can add plugins, but it has no setting to remove a global tool. dsh-tool-deny fills that gap with a few lines of YAML.
 
-## Fork maintenance
+## Fork modifications
 
-After merging upstream, run `node scripts/check-install-safety.mjs` (Node.js 22) from the repository root; the committed deployment must pass before release.
+- **Feature change**: Adds a "Built-in tools by preset" table on the plugin page (client UI, locales and icon, plus the `lib/management.js` RPC routes) so users can hide DSH built-in tools per preset without YAML; it edits only `hideByPreset` of this bundle's own root row.
+- **Feature change**: Inserts that root row `dsh-tool-deny` with an empty config in `cordis.patch.yml`, giving the table a row to edit while hiding nothing by default.
+- **Feature change**: Hiding a tool (through the table, `hideByPreset`, or preset-local `hide`) also blanks its `tool:<name>` system prompt section for the same agents, so hidden tools' instructions are not sent; duplicate section names are applied once.
 
 ## Features
 
@@ -39,7 +41,7 @@ Hidden tools cost no tokens, because their definitions are never sent to the mod
 
 ## Fork: built-in tools by preset table
 
-This fork (`now-actuating/dsh-tool-deny`, `0.1.2+mod.3`) adds a table to the plugin's page in **Plugins**: open **Tool deny** and use **Built-in tools by preset**.
+This fork (`now-actuating/dsh-tool-deny`, `0.1.2+mod.4`) adds a table to the plugin's page in **Plugins**: open **Tool deny** and use **Built-in tools by preset**.
 
 - Columns are the profile's agent presets; rows are the tools DSH ships (`@deepseek-ai/*` packages), each shown with its package.
 - A green dot with a soft halo means the preset sees the tool, red means it is hidden, and `–` means the preset does not have that tool.

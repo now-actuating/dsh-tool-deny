@@ -1,6 +1,6 @@
 {
   "name": "dsh-tool-deny",
-  "version": "0.1.2+mod.3",
+  "version": "0.1.2+mod.4",
   "description": "Hide or refuse named tools per agent preset in DeepSeek Harness. Can also hide system prompts added by tools. Useful when plugins force tools on all agent presets.",
   "license": "MIT",
   "type": "module",
@@ -52,12 +52,12 @@
       "dsh": ">=0.2.1-rc.1 <0.3.0-0"
     },
     "versioning": {
-      "kind": "fork",
+      "kind": "forked",
       "repository": "https://github.com/now-actuating/dsh-tool-deny.git",
       "upstreamRepository": "https://github.com/hhuangpanda/dsh-tool-deny.git",
       "upstreamVersion": "0.1.2",
       "upstreamCommit": "d172032cdb371d630bbc4250b754526eac50cff0",
-      "revision": 3
+      "revision": 4
     },
     "client": {
       "platform": "web",
