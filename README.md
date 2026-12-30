@@ -25,6 +25,9 @@ A plugin loaded at the root of a profile registers its tools globally, so every 
 - **Feature change**: Adds a "Built-in tools by preset" table on the plugin page (client UI, locales and icon, plus the `lib/management.js` RPC routes) so users can hide DSH built-in tools per preset without YAML; it edits only `hideByPreset` of this bundle's own root row.
 - **Feature change**: Inserts that root row `dsh-tool-deny` with an empty config in `cordis.patch.yml`, giving the table a row to edit while hiding nothing by default.
 - **Feature change**: Hiding a tool (through the table, `hideByPreset`, or preset-local `hide`) also blanks its `tool:<name>` system prompt section for the same agents, so hidden tools' instructions are not sent; duplicate section names are applied once.
+- **Feature change**: `engines.dsh` declares only the DSH lines this fork was checked on (`>=0.2.1-rc.1 <0.3.0-0 || >=0.4.1-alpha.1 <0.5.0-0`) instead of upstream's `<1.0.0-0`, so unchecked releases such as 0.3.x are refused rather than run.
+- **Feature change**: `package.json` sets `"private": true` and drops `publishConfig`, because the fork is installed from GitHub commits and must never be published to npm under the upstream name.
+- **Problem fix**: The table reads each scope's tools through `listTools`, which calls the DSH tool registry's `getAll(scope)` and falls back to `definitions(scope)`, because DSH 0.2.3 replaced `definitions()` with `getAll()` and the table's `state` and `setHidden` requests failed from 0.2.3 on.
 
 ## Features
 
@@ -41,7 +44,7 @@ Hidden tools cost no tokens, because their definitions are never sent to the mod
 
 ## Fork: built-in tools by preset table
 
-This fork (`now-actuating/dsh-tool-deny`, `0.1.2+mod.4`) adds a table to the plugin's page in **Plugins**: open **Tool deny** and use **Built-in tools by preset**.
+This fork (`now-actuating/dsh-tool-deny`, `0.1.3+mod.1`) adds a table to the plugin's page in **Plugins**: open **Tool deny** and use **Built-in tools by preset**.
 
 - Columns are the profile's agent presets; rows are the tools DSH ships (`@deepseek-ai/*` packages), each shown with its package.
 - A green dot with a soft halo means the preset sees the tool, red means it is hidden, and `–` means the preset does not have that tool.
@@ -53,7 +56,7 @@ This fork (`now-actuating/dsh-tool-deny`, `0.1.2+mod.4`) adds a table to the plu
 
 | Plugin version | Supported dsh versions |
 | --- | --- |
-| 0.1.3 and later | 0.2.1-rc.1 to the latest 0.x release |
+| 0.1.3 and later | 0.2.1-rc.1 to the latest 0.x release (this fork's `0.1.3+mod.1`: 0.2.1-rc.1 to the latest 0.2 release, and 0.4.1-alpha.1 to the latest 0.4 release) |
 | 0.1.2 | 0.2.1-rc.1 to the latest 0.2 release |
 | 0.1.1 and earlier | 0.2.1-rc.1 to 0.2.2-rc.1 (`hideByPreset` does nothing on 0.2.2-rc.2 and later) |
 

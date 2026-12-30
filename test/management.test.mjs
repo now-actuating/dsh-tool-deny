@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url"
 import {
   builtinTools,
   createPackageResolver,
+  listTools,
   locateFunctions,
   ownerPackage,
   toggleHidden,
@@ -84,4 +85,28 @@ test("locateFunctions leaves no global probe behind", () => {
   const before = Object.keys(globalThis).filter((k) => k.startsWith("__dshToolDeny"))
   locateFunctions([() => {}])
   assert.deepEqual(Object.keys(globalThis).filter((k) => k.startsWith("__dshToolDeny")), before)
+})
+
+test("listTools reads the registry through getAll, scoped or global", () => {
+  const calls = []
+  const registry = { getAll(...args) { calls.push([this, args]); return [{ name: "read" }] } }
+  assert.deepEqual(listTools(registry), [{ name: "read" }])
+  assert.deepEqual(listTools(registry, "scope-key"), [{ name: "read" }])
+  assert.deepEqual(calls, [[registry, []], [registry, ["scope-key"]]])
+})
+
+test("listTools falls back to definitions on registries without getAll (DSH 0.2.2)", () => {
+  const calls = []
+  const registry = { definitions(...args) { calls.push([this, args]); return new Set([{ name: "bash" }]) } }
+  assert.deepEqual(listTools(registry, "scope-key"), [{ name: "bash" }])
+  assert.deepEqual(calls, [[registry, ["scope-key"]]])
+})
+
+test("the real DSH tool registry offers getAll, which listTools relies on", async (t) => {
+  const tools = await import(
+    pathToFileURL(join(process.env.DSH_RUNTIME ?? "/nonexistent", "node_modules/@deepseek-ai/dsh-tools/lib/index.js")).href
+  ).catch(() => undefined)
+  const ToolsService = tools?.default ?? tools?.ToolsService
+  if (typeof ToolsService !== "function") return t.skip("DSH_RUNTIME not set")
+  assert.equal(typeof ToolsService.prototype.getAll, "function")
 })
